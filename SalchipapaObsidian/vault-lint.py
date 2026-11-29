@@ -4,6 +4,10 @@
     vault-lint.py                 informe en texto; sale con 1 si hay hallazgos graves
     vault-lint.py --json          informe en JSON (lo usan la revision semanal y la bienvenida)
     vault-lint.py --index         ademas regenera index.md (solo lo escribe si cambia)
+                                  La seccion ## Estado (contadores) solo la recalcula el equipo duenio
+                                  (VAULT_INDEX_ESTADO=1 o `git config vault.estado true` en la boveda;
+                                  hoy, la nota diaria de GitHub Actions). Los demas la dejan como esta:
+                                  si cada equipo escribe su numero, dos equipos chocan en la misma linea.
     vault-lint.py --since <rev>   ademas comprueba que raw/ no se modifico desde <rev> (CI)
     vault-lint.py --count         una linea: "<graves> <avisos> <fuentes sin ingerir>"
     vault-lint.py --salud         informe de salud ya redactado (5-6 lineas con ✔/⚠), para Telegram o la terminal
@@ -294,7 +298,19 @@ def summary_of(v, p):
     return "(sin resumen)"
 
 
-def build_index(v, result):
+def owns_estado():
+    """El equipo duenio de ## Estado: VAULT_INDEX_ESTADO=1 o `git config vault.estado true`."""
+    if os.environ.get("VAULT_INDEX_ESTADO"):
+        return os.environ["VAULT_INDEX_ESTADO"] not in ("0", "false", "")
+    try:
+        out = subprocess.run(["git", "-C", str(VAULT), "config", "--bool", "vault.estado"],
+                             capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return False
+    return out == "true"
+
+
+def build_index(v, result, old=""):
     titles = {"projects": "Proyectos", "areas": "Áreas", "resources": "Recursos", "archive": "Archivo"}
     out = ["# Índice de la wiki", "", INDEX_HEADER, "",
            "Una línea por página, desde su `resumen`. Para buscar algo, empieza aquí y abre la página.", ""]
@@ -312,6 +328,10 @@ def build_index(v, result):
             for p in members:
                 out.append(f"- [[{p.stem}]] — {summary_of(v, p)}")
             out.append("")
+    # ## Estado: solo el equipo duenio lo recalcula; los demas conservan el que ya hay (ver owns_estado)
+    kept = re.search(r"^## Estado\b.*\Z", old, re.M | re.S)
+    if kept and not owns_estado():
+        return "\n".join(out) + "\n" + kept.group(0).rstrip("\n") + "\n"
     out += ["## Estado", "",
             f"- Páginas: {len(pages)}",
             f"- Fuentes de raw/ sin ingerir: {len(result['pendientes'])}",
@@ -333,9 +353,9 @@ def main():
     v = Vault(VAULT)
     result = lint(v, a.since)
     if a.index:
-        text = build_index(v, result)
         index = VAULT / "index.md"
         old = index.read_text(encoding="utf-8") if index.exists() else ""
+        text = build_index(v, result, old)
         if old != text:
             index.write_text(text, encoding="utf-8")
     if a.salud:

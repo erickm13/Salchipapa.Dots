@@ -234,6 +234,33 @@ echo "x" >"$OBSIDIAN_VAULT/inbox/z.md"
 bash "$OBS/vault-sync.sh" push test
 check "vault-sync regenera index.md antes de subir" 'git -C "$T/remote.git" show main:index.md | grep -q "demo-hub"'
 
+echo "index.md: ## Estado solo lo recalcula el equipo dueño, y sus conflictos se resuelven solos:"
+sed -i 's/^- Páginas: .*/- Páginas: 999/' "$OBSIDIAN_VAULT/index.md"
+python3 "$LINT" --index >/dev/null
+check "un equipo cualquiera conserva el ## Estado que ya había" 'grep -qx -- "- Páginas: 999" "$OBSIDIAN_VAULT/index.md"'
+VAULT_INDEX_ESTADO=1 python3 "$LINT" --index >/dev/null
+check "el equipo dueño (VAULT_INDEX_ESTADO=1) lo recalcula" '! grep -q "Páginas: 999" "$OBSIDIAN_VAULT/index.md"'
+git -C "$OBSIDIAN_VAULT" add -A && git -C "$OBSIDIAN_VAULT" commit -qm estado && git -C "$OBSIDIAN_VAULT" push -q 2>/dev/null
+OTRO="$T/otro-index"
+git clone -q -b main "$T/remote.git" "$OTRO" 2>/dev/null
+sed -i 's/^- Fuentes de raw\/ sin ingerir: .*/- Fuentes de raw\/ sin ingerir: 41/' "$OTRO/index.md"
+git -C "$OTRO" commit -qam "otro equipo: ingest" && git -C "$OTRO" push -q 2>/dev/null
+sed -i 's/^- Fuentes de raw\/ sin ingerir: .*/- Fuentes de raw\/ sin ingerir: 7/' "$OBSIDIAN_VAULT/index.md"
+echo "y" >"$OBSIDIAN_VAULT/inbox/y.md"
+git -C "$OBSIDIAN_VAULT" commit -qam "este equipo: estado" && git -C "$OBSIDIAN_VAULT" add -A && git -C "$OBSIDIAN_VAULT" commit -qm y
+bash "$OBS/vault-sync.sh" push test
+check "conflicto solo en index.md: se regenera y se sube" '[ -z "$(git -C "$OBSIDIAN_VAULT" log --oneline @{u}..HEAD)" ] && [ ! -f "$HOME/.cache/salchipapa-dots/vault-errors/pull" ] && grep -q "conflicto en index.md: se regeneró" "$SYNC_LOG"'
+check "y se queda con el ## Estado de arriba" 'grep -qx -- "- Fuentes de raw/ sin ingerir: 41" "$OBSIDIAN_VAULT/index.md" && ! grep -q "^<<<<<<<" "$OBSIDIAN_VAULT/index.md"'
+git -C "$OTRO" pull -q 2>/dev/null
+echo "de otro equipo" >"$OTRO/inbox/choca.md"
+git -C "$OTRO" add -A && git -C "$OTRO" commit -qm choca && git -C "$OTRO" push -q 2>/dev/null
+echo "de este equipo" >"$OBSIDIAN_VAULT/inbox/choca.md"
+bash "$OBS/vault-sync.sh" push test
+check "otro conflicto: el aviso dice qué archivo choca (no 'git stash pop')" 'grep -q "conflicto en inbox/choca.md" "$HOME/.cache/salchipapa-dots/vault-errors/pull" && ! grep -q "stash" "$HOME/.cache/salchipapa-dots/vault-errors/pull"'
+check "y deja el repo sin merge a medias" '[ ! -f "$OBSIDIAN_VAULT/.git/MERGE_HEAD" ]'
+git -C "$OBSIDIAN_VAULT" reset -q --hard "@{u}"
+rm -f "$HOME/.cache/salchipapa-dots/vault-errors/pull"
+
 echo "daily-note.sh: ingest nocturno de raw/ (Claude simulado):"
 mkdir -p "$T/bin"
 cat >"$T/bin/claude" <<'STUB'

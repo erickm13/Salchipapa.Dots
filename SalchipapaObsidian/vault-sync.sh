@@ -62,6 +62,17 @@ guard() {
   ok_step guard
 }
 
+# resolve_index: en medio de un merge con conflicto, si el unico archivo que choca es index.md
+# (generado por vault-lint.py), lo regenera y termina el merge. Parte de la version de arriba, para
+# conservar el ## Estado del equipo duenio. Falla (sin tocar nada) si choca cualquier otro archivo.
+resolve_index() {
+  [ "$(git diff --name-only --diff-filter=U)" = index.md ] || return 1
+  git checkout -q --theirs -- index.md &&
+    OBSIDIAN_VAULT="$VAULT" python3 "$HERE/vault-lint.py" --index >/dev/null 2>&1
+  [ -f index.md ] && ! grep -q '^<<<<<<<\|^>>>>>>>' index.md || return 1
+  git add index.md && git commit -q --no-edit
+}
+
 pull() {
   local out up
   if ! out=$(git fetch -q 2>&1) || ! up="$(git rev-parse -q --verify '@{u}')"; then
@@ -75,9 +86,18 @@ pull() {
   if ! out=$(git rebase --rebase-merges --autostash -q "$up" 2>&1); then
     git rebase --abort >/dev/null 2>&1
     if ! out=$(git merge --no-edit --autostash -q "$up" 2>&1); then
-      git merge --abort >/dev/null 2>&1
-      fail pull "No se pudo bajar la bóveda (¿conflicto?): $(printf '%s' "$out" | tail -1)"
-      return 1
+      if ! resolve_index; then
+        local clash
+        clash="$(git diff --name-only --diff-filter=U | tr '\n' ' ')"
+        git merge --abort >/dev/null 2>&1
+        if [ -n "$clash" ]; then
+          fail pull "No se pudo bajar la bóveda: conflicto en ${clash% }. Resuélvelo con git -C $VAULT merge @{u} (y luego vault-sync.sh push)."
+        else
+          fail pull "No se pudo bajar la bóveda: $(printf '%s' "$out" | grep -v 'git stash pop' | tail -1)"
+        fi
+        return 1
+      fi
+      log "conflicto en index.md: se regeneró"
     fi
     log "rebase falló; se hizo merge"
   fi

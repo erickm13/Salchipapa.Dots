@@ -19,6 +19,9 @@ set -uo pipefail
 
 VAULT="${OBSIDIAN_VAULT:-$HOME/.config/obsidian}"
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# La nota diaria es la duena de la seccion ## Estado de index.md: solo ella recalcula los contadores
+# (vault-lint.py --index, que corre vault-sync.sh). Si cada equipo escribe su numero, chocan.
+export VAULT_INDEX_ESTADO=1
 STATE="$HOME/.cache/salchipapa-dots"
 LOG="$STATE/daily-note.log"
 DONE="$STATE/daily-note.done"
