@@ -53,3 +53,6 @@ SalchipapaNvim/nvim/lazy-lock.json
 # Yazi: plugins instalados por `ya pkg install` desde package.toml (mediainfo es propio: sí va)
 SalchipapaYazi/plugins/*
 !SalchipapaYazi/plugins/mediainfo.yazi/
+
+# Instrucciones locales para Claude Code (no van al repo)
+/CLAUDE.md
