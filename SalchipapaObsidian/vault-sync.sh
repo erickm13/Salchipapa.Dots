@@ -101,11 +101,23 @@ pull() {
     fi
     log "rebase falló; se hizo merge"
   fi
+  # --autostash termina bien aunque al reaplicar los cambios locales choquen: deja los archivos con
+  # marcadores de conflicto (y una copia en el stash). Que no pase por bueno ni se suba así (b14e50d).
+  local clash
+  clash="$(git diff --name-only --diff-filter=U | tr '\n' ' ')"
+  if [ -n "$clash" ]; then
+    fail pull "Se bajó la bóveda, pero tus cambios locales chocan en ${clash% }: quedaron con marcadores de conflicto (copia en git -C $VAULT stash list). Resuélvelos, git -C $VAULT add esos archivos y git -C $VAULT stash drop."
+    return 1
+  fi
   ok_step pull
   log "pull ok"
 }
 
 push() {
+  if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+    fail push "No se subió la bóveda: hay archivos con conflicto sin resolver ($(git diff --name-only --diff-filter=U | tr '\n' ' '))."
+    return 1
+  fi
   if [ -n "$(git status --porcelain)" ]; then
     # index.md sigue a las paginas: se regenera desde su `resumen` antes de cada commit
     OBSIDIAN_VAULT="$VAULT" python3 "$HERE/vault-lint.py" --index >/dev/null 2>&1 || true
@@ -120,6 +132,12 @@ push() {
     if git diff --cached -U0 | grep -E '^\+' | grep -qE "$SECRETS"; then
       git reset -q
       fail push "No se subió la bóveda: hay algo que parece un secreto en los cambios. Revísalo a mano."
+      return 1
+    fi
+    conflicted="$(git diff --cached -U0 | awk '/^\+\+\+ b\//{f=substr($0,7)} /^\+(<<<<<<<|>>>>>>>|\|\|\|\|\|\|\|)( |$)/{print f}' | sort -u | tr '\n' ' ')"
+    if [ -n "$conflicted" ]; then
+      git reset -q
+      fail push "No se subió la bóveda: hay marcadores de conflicto (<<<<<<<) en ${conflicted% }. Resuélvelos a mano."
       return 1
     fi
     git commit -q -m "auto ($agent): $(date '+%F %H:%M')" && log "commit: $(git log -1 --format=%h) $(git diff --stat HEAD~1 HEAD | tail -1)"

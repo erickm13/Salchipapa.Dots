@@ -260,6 +260,24 @@ check "otro conflicto: el aviso dice qué archivo choca (no 'git stash pop')" 'g
 check "y deja el repo sin merge a medias" '[ ! -f "$OBSIDIAN_VAULT/.git/MERGE_HEAD" ]'
 git -C "$OBSIDIAN_VAULT" reset -q --hard "@{u}"
 rm -f "$HOME/.cache/salchipapa-dots/vault-errors/pull"
+# Cambios locales sin commitear que chocan al reaplicar el autostash (pasó en b14e50d)
+git -C "$OTRO" pull -q 2>/dev/null
+echo "línea de arriba" >"$OTRO/inbox/autostash.md"
+git -C "$OTRO" add -A && git -C "$OTRO" commit -qm base && git -C "$OTRO" push -q 2>/dev/null
+bash "$OBS/vault-sync.sh" pull test
+echo "línea de otro equipo" >"$OTRO/inbox/autostash.md"
+git -C "$OTRO" commit -qam otro && git -C "$OTRO" push -q 2>/dev/null
+echo "línea local" >"$OBSIDIAN_VAULT/inbox/autostash.md"
+bash "$OBS/vault-sync.sh" pull test
+check "autostash que choca: el pull deja aviso con el archivo" 'grep -q "chocan en inbox/autostash.md" "$HOME/.cache/salchipapa-dots/vault-errors/pull"'
+bash "$OBS/vault-sync.sh" push test
+check "y el push no sube los marcadores" '[ -f "$HOME/.cache/salchipapa-dots/vault-errors/push" ] && ! git -C "$T/remote.git" show main:inbox/autostash.md | grep -q "^<<<<<<<"'
+git -C "$OBSIDIAN_VAULT" reset -q --hard "@{u}" && git -C "$OBSIDIAN_VAULT" stash clear
+printf 'a\n<<<<<<< Updated upstream\nb\n=======\nc\n>>>>>>> Stashed changes\n' >"$OBSIDIAN_VAULT/inbox/marcas.md"
+bash "$OBS/vault-sync.sh" push test
+check "no sube un archivo con marcadores de conflicto aunque esté resuelto en git" 'grep -q "marcadores de conflicto" "$HOME/.cache/salchipapa-dots/vault-errors/push" && ! git -C "$T/remote.git" show main:inbox/marcas.md >/dev/null 2>&1'
+rm "$OBSIDIAN_VAULT/inbox/marcas.md"
+rm -f "$HOME/.cache/salchipapa-dots/vault-errors/pull" "$HOME/.cache/salchipapa-dots/vault-errors/push"
 
 echo "daily-note.sh: ingest nocturno de raw/ (Claude simulado):"
 mkdir -p "$T/bin"
