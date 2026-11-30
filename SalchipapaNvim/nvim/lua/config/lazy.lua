@@ -89,6 +89,9 @@ require("lazy").setup({
     version = false, -- Always use the latest git commit
     -- version = "*", -- Try installing the latest stable version for plugins that support semver
   },
+  -- El lock va fuera del repo (nvim/ es un enlace a Salchipapa.Dots): cada :Lazy update lo cambia y
+  -- ensuciaba git. :Lazy restore sigue funcionando con esta copia local.
+  lockfile = vim.fn.stdpath("data") .. "/lazy-lock.json",
   install = { colorscheme = { "tokyonight", "habamax" } }, -- Specify colorschemes to install
   checker = { enabled = true }, -- Automatically check for plugin updates
   performance = {

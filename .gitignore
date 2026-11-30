@@ -46,3 +46,6 @@ __pycache__/
 # Ghostty: respaldo viejo y ajustes locales de Claude (no van al repo)
 SalchipapaGhostty/config.bak
 SalchipapaGhostty/.claude/
+
+# lazy.nvim: el lock vive en ~/.local/share/nvim (opción lockfile en lua/config/lazy.lua)
+SalchipapaNvim/nvim/lazy-lock.json
