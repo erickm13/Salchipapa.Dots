@@ -139,6 +139,8 @@ zoxide init fish | source
 fzf --fish | source
 
 set -x PATH $HOME/.cargo/bin $PATH
+# Binarios de `go install` (actionlint, hyprlang2lua…), al final para no tapar los del sistema
+fish_add_path -g -a $HOME/go/bin
 
 # Carapace completions
 set -Ux CARAPACE_BRIDGES 'zsh,fish,bash,inshellisense'
