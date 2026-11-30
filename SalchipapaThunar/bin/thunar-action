@@ -1,0 +1,84 @@
+#!/bin/sh
+# Acciones del menú de Thunar (SalchipapaThunar/uca.xml): thunar-action <acción> <archivos...>
+# Van en un script porque Thunar interpreta cada % del comando (%f, %F…).
+# Acciones: copy-path, nvim, pdf-compress, pdf-merge, img-png, img-jpg, img-webp, img-half, img-annotate
+
+action="$1"
+shift
+[ $# -gt 0 ] || exit 0
+
+notify() { notify-send -a Thunar "$@" 2>/dev/null || true; }
+fail() { notify -u critical "Error: $action" "$1"; }
+
+# free_name <ruta>: la misma ruta, o con -1, -2… si ya existe (nunca sobrescribe)
+free_name() {
+  base="${1%.*}" ext="${1##*.}" n=1 out="$1"
+  while [ -e "$out" ]; do out="$base-$n.$ext"; n=$((n + 1)); done
+  printf '%s\n' "$out"
+}
+
+human() { du -h "$1" | cut -f1; }
+
+if command -v magick >/dev/null 2>&1; then IM=magick; else IM=convert; fi
+
+case "$action" in
+copy-path)
+  printf '%s\n' "$@" | wl-copy --trim-newline
+  if [ $# -eq 1 ]; then notify "Ruta copiada" "$1"; else notify "Rutas copiadas" "$# archivos"; fi
+  ;;
+nvim)
+  for f in "$@"; do
+    if [ -d "$f" ]; then
+      foot --working-directory="$f" nvim . &
+    else
+      foot --working-directory="$(dirname "$f")" nvim "$f" &
+    fi
+  done
+  ;;
+pdf-compress)
+  for f in "$@"; do
+    out="$(free_name "${f%.*}-compressed.pdf")"
+    if gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook \
+      -dNOPAUSE -dBATCH -dQUIET -sOutputFile="$out" "$f"; then
+      notify "PDF comprimido" "$(basename "$out"): $(human "$f") → $(human "$out")"
+    else
+      rm -f "$out"
+      fail "$f"
+    fi
+  done
+  ;;
+pdf-merge)
+  [ $# -ge 2 ] || { fail "Selecciona al menos dos PDF"; exit 1; }
+  out="$(free_name "$(dirname "$1")/merged.pdf")"
+  if gs -sDEVICE=pdfwrite -dNOPAUSE -dBATCH -dQUIET -sOutputFile="$out" "$@"; then
+    notify "PDF unidos" "$# archivos → $(basename "$out")"
+  else
+    rm -f "$out"
+    fail "No se pudieron unir"
+  fi
+  ;;
+img-png | img-jpg | img-webp)
+  ext="${action#img-}"
+  for f in "$@"; do
+    out="$(free_name "${f%.*}.$ext")"
+    # [0]: solo el primer cuadro (GIF animados, PDF…)
+    "$IM" "${f}[0]" "$out" || fail "$f"
+  done
+  notify "Imágenes convertidas" "$# → .$ext"
+  ;;
+img-half)
+  for f in "$@"; do
+    out="$(free_name "${f%.*}-half.${f##*.}")"
+    "$IM" "$f" -resize 50% "$out" || fail "$f"
+  done
+  notify "Imágenes reducidas al 50%" "$# archivo(s)"
+  ;;
+img-annotate)
+  for f in "$@"; do swappy -f "$f" & done
+  ;;
+*)
+  fail "Acción desconocida"
+  exit 1
+  ;;
+esac
+wait
