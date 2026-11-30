@@ -49,3 +49,7 @@ SalchipapaGhostty/.claude/
 
 # lazy.nvim: el lock vive en ~/.local/share/nvim (opción lockfile en lua/config/lazy.lua)
 SalchipapaNvim/nvim/lazy-lock.json
+
+# Yazi: plugins instalados por `ya pkg install` desde package.toml (mediainfo es propio: sí va)
+SalchipapaYazi/plugins/*
+!SalchipapaYazi/plugins/mediainfo.yazi/

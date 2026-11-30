@@ -1,0 +1,45 @@
+[[plugin.prepend_previewers]]
+mime = "video/*"
+run  = "mediainfo"
+
+[[plugin.prepend_previewers]]
+mime = "audio/*"
+run  = "mediainfo"
+
+[[plugin.prepend_fetchers]]
+url   = "*"
+run   = "git"
+group = "git"
+
+[[plugin.prepend_fetchers]]
+url   = "*/"
+run   = "git"
+group = "git"
+
+[opener]
+image = [
+  { run = "imv-dir %s", desc = "imv", orphan = true },
+]
+video = [
+  { run = "mpv %s", desc = "mpv", orphan = true },
+]
+text = [
+  { run = "nvim %s", desc = "nvim", block = true },
+]
+open = [
+  { run = "xdg-open %s1", desc = "Default app", orphan = true },
+]
+
+[open]
+rules = [
+  { mime = "image/*", use = "image" },
+  { mime = "video/*", use = "video" },
+  { mime = "text/*", use = "text" },
+  { mime = "application/json", use = "text" },
+  { mime = "application/xml", use = "text" },
+  { mime = "application/javascript", use = "text" },
+  { mime = "application/x-shellscript", use = "text" },
+  { mime = "audio/*", use = "video" },
+  # Todo lo demás (PDF, docx, zip…) con la app por defecto del sistema (xdg-open)
+  { url = "*", use = "open" },
+]

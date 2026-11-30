@@ -1,8 +1,0 @@
-#!/bin/sh
-# Extrae cada archivo comprimido en una carpeta con su nombre: acción "Extract to Folder"
-# de Thunar (SalchipapaThunar/uca.xml). Va en un script porque Thunar interpreta cada %
-# del comando (%f, %F…) y rompería ${f%.*}.
-for f in "$@"; do
-    d="${f%.*}"; d="${d%.tar}"
-    mkdir -p "$d" && bsdtar -xf "$f" -C "$d" || notify-send "Error al extraer" "$f"
-done

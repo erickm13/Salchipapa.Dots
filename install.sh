@@ -774,22 +774,15 @@ setup_foot() {
   skip_worktree "SalchipapaFoot/salchipapa-colors.ini"
 }
 
-# Thunar: custom actions (terminal, Neovim, copiar ruta, extraer, PDF ▸, Image ▸) + menú clásico de
-# archivos comprimidos (thunar-archive-plugin con File Roller). Solo se enlaza uca.xml:
-# ~/.config/Thunar también guarda accels.scm, que Thunar reescribe solo.
-setup_thunar() {
-  if [ "$IS_ARCH" -eq 1 ]; then
-    run_silent "Thunar + archive plugin..." "pkg_install thunar thunar-archive-plugin file-roller libarchive libnotify wl-clipboard ghostscript imagemagick swappy"
-  else
-    run_silent "Thunar + archive plugin..." \
-      "sudo apt-get install -y thunar thunar-archive-plugin file-roller libarchive-tools libnotify-bin wl-clipboard ghostscript imagemagick swappy"
+# Yazi: config en ~/.config/yazi (openers, reglas, plugins de package.toml). theme.toml lo
+# reescribe apply-colors.sh de Salchipapa-Shell con el tema activo: skip-worktree, como foot/kitty.
+setup_yazi() {
+  link_config "yazi config" "$DOTS_DIR/SalchipapaYazi" "$HOME_DIR/.config/yazi"
+  skip_worktree "SalchipapaYazi/theme.toml"
+  # Plugins (git, mediainfo) desde package.toml; quedan en plugins/, fuera de git
+  if as_user sh -c 'command -v ya' >/dev/null 2>&1; then
+    run_silent "yazi plugins (ya pkg install)..." "as_user ya pkg install"
   fi
-  as_user mkdir -p "$HOME_DIR/.config/Thunar" "$HOME_DIR/.local/bin"
-  link_config "Thunar actions" "$DOTS_DIR/SalchipapaThunar/uca.xml" "$HOME_DIR/.config/Thunar/uca.xml"
-  local script
-  for script in extract-to-folder thunar-action; do
-    link_config "$script" "$DOTS_DIR/SalchipapaThunar/bin/$script" "$HOME_DIR/.local/bin/$script"
-  done
 }
 
 # ════════════════════════════════════════════════════════════════
@@ -957,7 +950,7 @@ accion_install() {
   # manages (e.g. caelestia ships its own starship and fastfetch)
   local -a cfg_choices extra_choices
   mapfile -t cfg_choices < <(pick_multi "Configs to link (each one replaces the existing config):" \
-    "Neovim (LazyVim + Lazy sync)" "Starship prompt" "Fastfetch" "Atuin (shell history)" "Thunar (actions + extract menu)" "Claude Code hooks")
+    "Neovim (LazyVim + Lazy sync)" "Starship prompt" "Fastfetch" "Atuin (shell history)" "Yazi (file manager)" "Claude Code hooks")
   mapfile -t extra_choices < <(pick_multi "Extras:" \
     "spotify_player (Spotify in the terminal)" "yt-x (YouTube in the terminal)" \
     "typioca (typing test, like Monkeytype)")
@@ -1240,7 +1233,7 @@ accion_install() {
   picked Fastfetch "${cfg_choices[@]}" && link_config "Fastfetch" "$DOTS_DIR/SalchipapaFastfetch" "$HOME_DIR/.config/fastfetch"
   # Solo el config.toml: la carpeta también guarda la clave de sincronización y la sesión de atuin
   picked Atuin "${cfg_choices[@]}" && link_config "Atuin" "$DOTS_DIR/SalchipapaAtuin/config.toml" "$HOME_DIR/.config/atuin/config.toml"
-  picked Thunar "${cfg_choices[@]}" && setup_thunar
+  picked Yazi "${cfg_choices[@]}" && setup_yazi
 
   # Lazygit and delta are core tools: always linked
   link_config "lazygit config" "$DOTS_DIR/SalchipapaLazygit" "$HOME_DIR/.config/lazygit"
