@@ -1,0 +1,52 @@
+// Versión compacta de hypr.jsonc para terminales bajas (en mosaico con otras). La elige la
+// función fastfetch de fish según las filas de la terminal; los colores del tema le llegan igual.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "source": "~/.config/fastfetch/images/charizard-pokemon.gif",
+    "type": "kitty-icat",
+    "height": 8,
+  },
+  "display": {
+    "separator": " ",
+    "color": {
+      "keys": "blue",
+    },
+  },
+  "modules": [
+    {
+      "type": "title",
+      "keyWidth": 10,
+    },
+    {
+      "type": "os",
+      "key": " ",
+    },
+    {
+      "type": "kernel",
+      "key": " ",
+    },
+    {
+      "type": "packages",
+      "format": "{all} (pacman)",
+      "key": " ",
+    },
+    {
+      "type": "wm",
+      "key": " ",
+    },
+    {
+      "type": "uptime",
+      "key": " ",
+    },
+    {
+      "type": "media",
+      "format": "{title:-28}{?artist} · {artist:-14}{?}",
+      "key": "󰝚 ",
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[90m  \u001b[31m  \u001b[32m  \u001b[33m  \u001b[34m  \u001b[35m  \u001b[36m  \u001b[37m",
+    },
+  ],
+}

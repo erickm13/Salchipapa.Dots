@@ -68,6 +68,7 @@
     },
     {
       "type": "terminalfont",
+      "format": "{name:-18} {size}",
       "key": " ",
     },
     {
@@ -81,10 +82,14 @@
     },
     {
       "type": "media",
+      // Líneas cortas: kitty re-parte las largas al estrecharse la ventana (p. ej. al abrir
+      // otra terminal en mosaico) y el texto cae encima de la imagen.
+      "format": "{title:-28}{?artist} · {artist:-14}{?}",
       "key": "󰝚 ",
     },
     {
       "type": "player",
+      "format": "{player:-24}",
       "key": " ",
     },
     "break",

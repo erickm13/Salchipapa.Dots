@@ -119,8 +119,13 @@ if status is-interactive
     if not set -q HERDR_ENV; and not set -q ZELLIJ; and type -q fastfetch
         # La funcion fastfetch (functions/fastfetch.fish) elige el protocolo de imagen segun el
         # terminal (herdr->kitty, foot->sixel, kitty/ghostty->auto). Asi arranque y manual son iguales.
+        # Si la ventana cambia de tamaño antes del primer comando (Hyprland la parte al abrir
+        # otra terminal), se redibuja a la nueva medida: functions/fastfetch.fish. La medida se
+        # guarda ANTES de dibujar, por si cambia mientras fastfetch se está ejecutando.
+        set -g __fastfetch_redraw_size (tput cols)x(tput lines)
         fastfetch
-        echo # separa el fetch del primer prompt (starship ya no pone add_newline)
+        # separa el fetch del primer prompt (starship ya no pone add_newline); nada si no cupo
+        test (tput cols) -ge 40; and test (tput lines) -ge 10; and echo
     end
 end
 
