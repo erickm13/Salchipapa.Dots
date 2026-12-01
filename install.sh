@@ -1359,6 +1359,21 @@ show_summary() {
   echo -e "  ${GRAY}  •${RESET} Open a new terminal           ${GRAY}to load fonts, shell and multiplexer${RESET}"
   echo
 
+  # Launched by the Salchipapa-Shell installer: the desktop is ready, so reboot into it instead of
+  # opening a shell here
+  if [ "${SALCHIPAPA_FROM_SHELL:-0}" = 1 ]; then
+    echo -e "  ${GRAY}  •${RESET} Salchipapa-Shell + Dots are installed: reboot to log in to the desktop"
+    echo
+    printf "  ${ORANGE}▶${RESET}${GRAY} Reboot now? [Y/n]: ${RESET}"
+    local answer
+    read -r answer </dev/tty || answer=n
+    case "${answer,,}" in
+    n | no) echo -e "\n  Reboot when you want:  ${BOLD}sudo reboot${RESET}\n" ;;
+    *) systemctl reboot ;;
+    esac
+    return 0
+  fi
+
   case "$shell_choice" in
   Fish) shell_bin="$(command -v fish || true)" ;;
   Zsh) shell_bin="$(command -v zsh || true)" ;;
