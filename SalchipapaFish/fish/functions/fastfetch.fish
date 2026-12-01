@@ -2,7 +2,7 @@
 # dentro de herdr). Asi el fetch del arranque Y el manual salen nitidos.
 #   - herdr (se abre en kitty): protocolo de kitty, que herdr deja pasar.
 #   - foot: sixel (foot no soporta el protocolo de kitty).
-#   - kitty/ghostty: 'auto' usa su protocolo nativo.
+#   - kitty/ghostty: el de la config (kitty-icat: 'kitten icat' anima el GIF).
 # Ademas adapta la imagen al tamaño de la terminal: la achica si la ventana es estrecha o baja
 # (p. ej. en mosaico con otras) y la quita si no cabe junto al texto.
 function fastfetch --wraps fastfetch --description 'fastfetch con protocolo de imagen por terminal'
@@ -25,6 +25,10 @@ function fastfetch --wraps fastfetch --description 'fastfetch con protocolo de i
     #     presets/hypr-compact.jsonc (8 líneas) con la imagen a esa altura, para que no haga
     #     scroll y corte la imagen; si ni eso cabe con imagen, solo el texto. La imagen puede
     #     ser más alta que el texto (hasta 12 filas) si la ventana lo permite.
+    #   - kitty-icat (kitty fuera de herdr, el que anima el GIF): fastfetch ignora la altura si
+    #     no se le da también el ancho (reserva el tamaño original de la imagen, ~44x19, y el
+    #     texto y el prompt se descuadran), y no deja hueco bajo la imagen: solo cuenta las
+    #     líneas de texto. Así que se pasa el ancho y, en la compacta, la imagen no pasa de 8.
     #   - Ventanas diminutas (< 40 columnas o < 10 filas): no se muestra nada, porque ni la
     #     versión compacta cabe (fastfetch a secas; con opciones sí se ejecuta).
     if not string match -qr -- '^(-l|--logo|-c|--config)' $argv
@@ -33,18 +37,20 @@ function fastfetch --wraps fastfetch --description 'fastfetch con protocolo de i
         if test (count $argv) -eq 0; and begin; test $cols -lt 40; or test $rows -lt 10; end
             return 0
         end
+        # Sin --logo-type propio queda el de la config: kitty-icat
+        set -l icat (test (count $logo_args) -eq 0; and echo 1; or echo 0)
         set -l max 18
         set -l compact ~/.config/fastfetch/presets/hypr-compact.jsonc
         if test $rows -lt 28; and test -f $compact
             set -p logo_args -c $compact
-            set max 12
+            set max (test $icat = 1; and echo 8; or echo 12)
             test $rows -lt 12; and set max 0
         end
         set -l h (math -s0 "min($max, ($cols - 38) * 10 / 23, $rows - 4)")
         if test $h -lt 7
             set -a logo_args --logo-type none
         else
-            set -a logo_args --logo-height $h
+            set -a logo_args --logo-height $h --logo-width (math -s0 "ceil($h * 23 / 10)")
         end
     end
 
@@ -63,6 +69,10 @@ function __fastfetch_redraw --on-signal WINCH
     test "$size" = "$__fastfetch_redraw_size"; and return
     set -g __fastfetch_redraw_size $size
     clear
+    # kitty: borrar también las imágenes (las del protocolo de kitty sobreviven a 'clear')
+    if test "$TERM" = xterm-kitty; or test "$HERDR_ENV" = 1
+        printf '\e_Ga=d\e\\'
+    end
     fastfetch
     # Si no cupo nada (ventana diminuta), sin línea en blanco extra
     test (tput cols) -ge 40; and test (tput lines) -ge 10; and echo
