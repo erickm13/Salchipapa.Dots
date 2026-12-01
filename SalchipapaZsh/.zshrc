@@ -67,7 +67,7 @@ done
 unset plugin_file plugin_dir
 #source $(dirname $BREW_BIN)/share/powerlevel10k/powerlevel10k.zsh-theme
 
-export PROJECT_PATHS="/home/alanbuscaglia/work"
+export PROJECT_PATHS="$HOME/work"
 export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
 export FZF_DEFAULT_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_ALT_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exlude .git"

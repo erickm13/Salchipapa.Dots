@@ -244,7 +244,12 @@ alias cl="claude --dangerously-skip-permissions"
 alias obs="git -C ~/.config/obsidian add . && git -C ~/.config/obsidian commit -m 'update notes' && git -C ~/.config/obsidian push"
 
 # Alias for navegation
-alias win="z /mnt/c/Users/Salchipapa"
+# win: tu carpeta de usuario de Windows (solo en WSL)
+function win --description "cd to the Windows user folder (WSL)"
+    set -l winhome (cmd.exe /c "echo %USERPROFILE%" 2>/dev/null | string trim)
+    test -n "$winhome"; or begin; echo "win: solo funciona en WSL" >&2; return 1; end
+    z (wslpath "$winhome")
+end
 
 # Gentleman theme (backup)
 # set -l foreground F3F6F9 normal

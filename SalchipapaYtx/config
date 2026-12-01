@@ -80,7 +80,7 @@ CONFIG_TERMINAL_EXEC=""
 CONFIG_NOTIFICATION_DURATION="5"
 
 # Directory where downloads are saved
-# Default: /home/salchipapa/Videos/yt-x
+# Default: ~/Videos/yt-x
 CONFIG_DOWNLOAD_DIR="$HOME/Videos/yt-x"
 CONFIG_DOWNLOADS_ENUMERATE="false"
 
