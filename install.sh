@@ -258,22 +258,42 @@ spinner() {
 
 # run_silent <label> <command>: runs the command quietly (output to LOG_FILE), then shows ✔ or ✖.
 # A failure is recorded for the final summary and shows the step's last log lines; the install goes on.
+# run_silent "label" "command": shows the command's output live (and logs it); SALCHIPAPA_QUIET=1
+# keeps the old compact view (spinner, output only in the log)
 run_silent() {
   local label="$1" cmd="$2" start=$SECONDS rc=0 before=0 pid
   if [ "$LOG_FILE" != /dev/null ]; then
     before=$(wc -l <"$LOG_FILE")
     printf '\n### %s\n$ %s\n' "$label" "$cmd" >>"$LOG_FILE"
   fi
-  (eval "$cmd") >>"$LOG_FILE" 2>&1 &
-  pid=$!
-  spinner "$pid" "$label" "$start"
-  wait "$pid" || rc=$?
+  if [ "${SALCHIPAPA_QUIET:-0}" = 1 ]; then
+    (eval "$cmd") >>"$LOG_FILE" 2>&1 &
+    pid=$!
+    spinner "$pid" "$label" "$start"
+    wait "$pid" || rc=$?
+  else
+    # The step's output, live and dimmed under its title (and in the log too). The exit code goes
+    # through a file: the step must not sit inside an && / || (bash would ignore its `set -e`).
+    local rcf
+    rcf="$(mktemp)"
+    echo -e "${BLUE}  │  ${AQUA}▸${RESET} $label"
+    (
+      set +e
+      (
+        set -e
+        eval "$cmd"
+      ) 2>&1
+      echo $? >"$rcf"
+    ) | tee -a "$LOG_FILE" | sed -u "s/^/${BLUE}  │    ${GRAY}/; s/\$/${RESET}/"
+    rc="$(cat "$rcf")"
+    rm -f "$rcf"
+  fi
   if [ "$rc" -eq 0 ]; then
     ok "$label ${GRAY}($((SECONDS - start))s)${RESET}"
   else
     err "$label ${GRAY}($((SECONDS - start))s, exit $rc)${RESET}"
     FAILED_STEPS+=("$label")
-    if [ "$LOG_FILE" != /dev/null ]; then
+    if [ "$LOG_FILE" != /dev/null ] && [ "${SALCHIPAPA_QUIET:-0}" = 1 ]; then
       # skip the 3 header lines this step wrote (blank, "### label", "$ command")
       tail -n +"$((before + 4))" "$LOG_FILE" | tail -n 5 | sed "s/^/  │    ${GRAY}/; s/\$/${RESET}/"
     fi
