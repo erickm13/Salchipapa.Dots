@@ -47,7 +47,7 @@ set -l fzf_altc_label ' copy-path:^Y  nvim:^O  yazi:^E  open:^X  preview:^/ '
 
 # Alt+C (entrar en un directorio): vista previa de su árbol. FZF_ALT_C_OPTS es una cadena que fzf
 # parte como una shell: cada opción entre comillas simples (ninguna lleva comillas simples dentro).
-set -l altc_opts "--preview=eza --tree --level=2 --icons --color=always {}" \
+set -l altc_opts "--preview=eza --tree --level=2 --icons=auto --color=always {}" \
     --bind=$fzf_path_binds --border-label=$fzf_altc_label $fzf_label_pos
 set -gx FZF_ALT_C_OPTS (printf "'%s' " $altc_opts | string trim)
 

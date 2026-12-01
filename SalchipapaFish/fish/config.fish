@@ -195,22 +195,22 @@ set -gx VISUAL nvim
 set -gx HEADROOM_BEACON off
 
 ## alias
-alias ls="eza --icons"
-alias ll="eza -la --icons --git"
-alias lt="eza --tree --icons"
-alias lt2="eza --tree --icons --level=2"
-alias lt3="eza --tree --icons --level=3"
-alias lt4="eza --tree --icons --level=4"
+alias ls="eza --icons=auto"
+alias ll="eza -la --icons=auto --git"
+alias lt="eza --tree --icons=auto"
+alias lt2="eza --tree --icons=auto --level=2"
+alias lt3="eza --tree --icons=auto --level=3"
+alias lt4="eza --tree --icons=auto --level=4"
 
 # Alias for files and directories
-alias ld="eza -lD --icons"
-alias lf="eza -la --icons -f"
+alias ld="eza -lD --icons=auto"
+alias lf="eza -la --icons=auto -f"
 
 # Alias order for size and date
 # for Date
-alias lr="eza -la --icons --sort=modified --reverse"
+alias lr="eza -la --icons=auto --sort=modified --reverse"
 # for size
-alias lS="eza -la --icons --sort=size --reverse"
+alias lS="eza -la --icons=auto --sort=size --reverse"
 
 alias fzfbat='fzf --preview="$fzf_preview_file_cmd {}"'
 alias fzfnvim='nvim (fzf --preview="$fzf_preview_file_cmd {}")'

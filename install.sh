@@ -634,23 +634,32 @@ setup_herdr() {
   for script in ide herdr-move-workspace; do
     link_config "herdr $script" "$DOTS_DIR/SalchipapaHerdr/bin/$script" "$HOME_DIR/.local/bin/$script"
   done
-  # Agent integrations: better state detection and native session restore
-  local herdr_bin="$HOME_DIR/.local/bin/herdr" target done_list=()
-  [ -x "$herdr_bin" ] || herdr_bin="$(command -v herdr || true)"
-  if [ -n "$herdr_bin" ]; then
-    for target in claude codex opencode copilot; do
-      if as_user "$herdr_bin" integration install "$target" >>"$LOG_FILE" 2>&1; then
-        done_list+=("$target")
-      else
-        warn "herdr integration for $target failed — run: herdr integration install $target"
-      fi
-    done
-    [ "${#done_list[@]}" -gt 0 ] && ok "herdr integrations: ${done_list[*]}."
+  # The agent integrations run after the CLIs section (herdr_integrations), once the agents exist
+  if [ -x "$HOME_DIR/.local/bin/herdr" ] || command -v herdr >/dev/null 2>&1; then
+    :
   else
     err "herdr binary not found after the install."
     FAILED_STEPS+=("herdr")
   fi
   section_result "$before" "Herdr ready."
+}
+
+# herdr ↔ agents (better state detection and native session restore): only for the agents that are
+# installed, so it runs after the CLIs section. Before, it tried all four before installing any.
+herdr_integrations() {
+  local herdr_bin="$HOME_DIR/.local/bin/herdr" target done_list=()
+  [ -x "$herdr_bin" ] || herdr_bin="$(command -v herdr || true)"
+  [ -n "$herdr_bin" ] || return 0
+  for target in claude codex opencode copilot; do
+    as_user bash -lc "command -v $target || test -x \"\$HOME/.local/bin/$target\"" >/dev/null 2>&1 || continue
+    if as_user "$herdr_bin" integration install "$target" >>"$LOG_FILE" 2>&1; then
+      done_list+=("$target")
+    else
+      warn "herdr integration for $target failed — run: herdr integration install $target"
+    fi
+  done
+  [ "${#done_list[@]}" -gt 0 ] && ok "herdr integrations: ${done_list[*]}."
+  return 0
 }
 
 # ════════════════════════════════════════════════════════════════
@@ -1071,11 +1080,13 @@ accion_install() {
     picked yt-x "${extra_choices[@]}" &&
       run_silent "mpv, yt-dlp (for yt-x)..." "sudo pacman -S --needed --noconfirm mpv yt-dlp"
     run_silent "carapace (GitHub release)..." "install_carapace_bin"
-    if command -v yay >/dev/null 2>&1; then
+    # Extras from the AUR (asm-lsp, the Neovim LSP for assembly, is no longer installed: it is niche
+    # and its AUR build breaks with OpenSSL 4; Neovim uses it if you install it)
+    local aur=()
+    picked yt-x "${extra_choices[@]}" && aur+=(yt-x-git gum)
+    picked typioca "${extra_choices[@]}" && aur+=(typioca)
+    if [ "${#aur[@]}" -gt 0 ] && command -v yay >/dev/null 2>&1; then
       # Not silent: yay may ask for the user's sudo password
-      local aur=(asm-lsp)
-      picked yt-x "${extra_choices[@]}" && aur+=(yt-x-git gum)
-      picked typioca "${extra_choices[@]}" && aur+=(typioca)
       step "${aur[*]} (AUR)..."
       if as_user yay -S --needed --noconfirm "${aur[@]}"; then
         ok "AUR: ${aur[*]}"
@@ -1083,8 +1094,8 @@ accion_install() {
         err "AUR packages failed — install them later with: yay -S ${aur[*]}"
         FAILED_STEPS+=("AUR: ${aur[*]}")
       fi
-    else
-      warn "AUR packages skipped (need yay): asm-lsp$(picked yt-x "${extra_choices[@]}" && echo ", yt-x" || true)$(picked typioca "${extra_choices[@]}" && echo ", typioca" || true)."
+    elif [ "${#aur[@]}" -gt 0 ]; then
+      warn "AUR packages skipped (need yay): ${aur[*]}."
     fi
     section_result "$before" "Core tools installed."
     section_end
@@ -1123,8 +1134,8 @@ accion_install() {
     # ── Core packages ────────────────────────────────────────
     section "Core Tools"
     before=${#FAILED_STEPS[@]}
-    run_silent "gcc, nvim, mise, starship, carapace, fzf, zoxide, atuin, fd, eza, bat, asm-lsp, lazygit, delta, fastfetch, yazi, btop..." \
-      "brew install gcc nvim mise starship carapace fzf zoxide atuin fd eza bat asm-lsp lazygit git-delta gitleaks btop fastfetch yazi jq"
+    run_silent "gcc, nvim, mise, starship, carapace, fzf, zoxide, atuin, fd, eza, bat, lazygit, delta, fastfetch, yazi, btop..." \
+      "brew install gcc nvim mise starship carapace fzf zoxide atuin fd eza bat lazygit git-delta gitleaks btop fastfetch yazi jq"
     run_silent "Node LTS (mise)..." "install_node_mise"
     picked spotify_player "${extra_choices[@]}" &&
       run_silent "spotify_player..." "brew install spotify_player"
@@ -1213,6 +1224,7 @@ accion_install() {
   else
     section_result "$before" "CLIs installed: $cli_list."
   fi
+  [ "$mux_choice" = "Herdr" ] && herdr_integrations
   section_end
 
   # ── Git & GitHub (before the vault clone) ──────────────────
@@ -1333,6 +1345,10 @@ show_summary() {
   esac
   if [ -n "$shell_bin" ]; then
     read -rp "  Press [ENTER] to launch $(basename "$shell_bin")… " </dev/tty
+    # Under sudo this process is root: open the user's login shell, never a root shell
+    if [ "$(id -u)" -eq 0 ] && [ "$TARGET_USER" != "root" ]; then
+      exec su - "$TARGET_USER"
+    fi
     exec "$shell_bin"
   fi
 }

@@ -97,18 +97,18 @@ source $ZSH/oh-my-zsh.sh
 
 # --- eza (reemplazo moderno de ls) ---
   # Opciones base
-  alias ls="eza --no-permissions --git  --no-time --no-user --icons --group-directories-first"
-  alias ll="eza -l --no-permissions -no-time --no-user --icons --group-directories-first"
-  alias la="eza -la --no-permissions --no-time --no-user --icons --group-directories-first"
-  alias lt="eza -lT --no-permissions --no-time --no-user --icons --group-directories-first"
-  alias lt2="eza -lT --no-permissions --no-time --no-user --icons --group-directories-first --level=2"
-  alias lt3="eza -lT --no-permissions --no-time --no-user --icons --group-directories-first --level=3"
-  alias lt4="eza -lT --no-permissions --no-time --no-user --icons --group-directories-first --level=4"
+  alias ls="eza --no-permissions --git  --no-time --no-user --icons=auto --group-directories-first"
+  alias ll="eza -l --no-permissions --no-time --no-user --icons=auto --group-directories-first"
+  alias la="eza -la --no-permissions --no-time --no-user --icons=auto --group-directories-first"
+  alias lt="eza -lT --no-permissions --no-time --no-user --icons=auto --group-directories-first"
+  alias lt2="eza -lT --no-permissions --no-time --no-user --icons=auto --group-directories-first --level=2"
+  alias lt3="eza -lT --no-permissions --no-time --no-user --icons=auto --group-directories-first --level=3"
+  alias lt4="eza -lT --no-permissions --no-time --no-user --icons=auto --group-directories-first --level=4"
 
   # Colores y tamaños legibles
-  alias lS="eza -l --no-permissions --sort=size --icons"       # ordenar por tamaño
-  alias lD="eza -l --no-permissions --sort=date --icons"       # ordenar por fecha
-  alias lg="eza -l --no-permissions --git --icons"
+  alias lS="eza -l --no-permissions --sort=size --icons=auto"       # ordenar por tamaño
+  alias lD="eza -l --no-permissions --sort=date --icons=auto"       # ordenar por fecha
+  alias lg="eza -l --no-permissions --git --icons=auto"
   alias lf="eza -l --git --group-directories-first" #muestra info de permisos
   alias gs="git status"
   alias ga="git add"

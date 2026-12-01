@@ -201,6 +201,9 @@ return {
       "nyoom-engineering/oxocarbon.nvim",
       priority = 1000,
       lazy = true,
+      -- Trae un rockspec y lazy.nvim intentaba compilarlo con luarocks ("No results … Lua 5.1"):
+      -- es solo un colorscheme, no necesita compilar nada
+      build = false,
     },
     {
       "slugbyte/lackluster.nvim",
