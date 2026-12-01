@@ -1,9 +1,9 @@
 class SalchipapaDots < Formula
   desc "Salchipapa dotfiles installer — Fish/Zsh, Herdr/Zellij/Tmux, Kitty/WezTerm, Neovim, AI agents & CLI tools (Debian, Arch, WSL)"
   homepage "https://github.com/erickm13/Salchipapa.Dots"
-  url "https://github.com/erickm13/Salchipapa.Dots/archive/refs/tags/v2.10.0.tar.gz"
-  sha256 "84063caf57df05ea2349990ed5e64c87415e0c9d636b794cea2f12dd53cfdda3"
-  version "v2.10.0"
+  url "https://github.com/erickm13/Salchipapa.Dots/archive/refs/tags/v3.0.0.tar.gz"
+  sha256 "dc53196dab58fb0a68e55ef5fcef1c03d07ea03142dfed4a61d14d919091849e"
+  version "v3.0.0"
 
   def install
     bin.install "install.sh" => "salchipapa-dots"
