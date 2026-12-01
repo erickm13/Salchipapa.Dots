@@ -178,6 +178,10 @@ set -g fish_greeting ""
 
 # Enable vi mode
 fish_vi_key_bindings
+# Cursor por modo vi: en inserción (lo normal en el prompt) rayita abajo que parpadea, igual que
+# kitty y foot fuera de fish; si no, fish pone la rayita vertical.
+set -g fish_cursor_insert underscore blink
+set -g fish_cursor_external underscore blink
 
 # fzf.fish: buscador de variables en Ctrl+Alt+E (por defecto usa Ctrl+V; Ctrl+Alt+V es de Hyprland). Asi Ctrl+V queda libre
 # para el pegado de fish (fish_clipboard_paste). El historial no: lo lleva atuin. Archivos en Ctrl+T con
