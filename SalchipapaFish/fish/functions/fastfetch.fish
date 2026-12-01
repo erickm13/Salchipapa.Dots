@@ -22,13 +22,13 @@ function fastfetch --wraps fastfetch --description 'fastfetch con protocolo de i
     #   - Ancho: una fila de imagen ocupa ~2,3 columnas (imagen cuadrada, celda ~2,3 veces más
     #     alta que ancha) y el texto necesita ~38; si no caben 7 filas de imagen, sin imagen.
     #   - Alto: la salida completa ocupa ~24 filas (+ el prompt). En terminales más bajas se usa
-    #     presets/hypr-compact.jsonc (8 líneas) con la imagen a esa altura, para que no haga
+    #     presets/hypr-compact.jsonc (7 líneas) con la imagen a esa altura, para que no haga
     #     scroll y corte la imagen; si ni eso cabe con imagen, solo el texto. La imagen puede
     #     ser más alta que el texto (hasta 12 filas) si la ventana lo permite.
     #   - kitty-icat (kitty fuera de herdr, el que anima el GIF): fastfetch ignora la altura si
     #     no se le da también el ancho (reserva el tamaño original de la imagen, ~44x19, y el
     #     texto y el prompt se descuadran), y no deja hueco bajo la imagen: solo cuenta las
-    #     líneas de texto. Así que se pasa el ancho y, en la compacta, la imagen no pasa de 8.
+    #     líneas de texto. Así que se pasa el ancho y, en la compacta, la imagen no pasa de 7.
     #   - Ventanas diminutas (< 40 columnas o < 10 filas): no se muestra nada, porque ni la
     #     versión compacta cabe (fastfetch a secas; con opciones sí se ejecuta).
     if not string match -qr -- '^(-l|--logo|-c|--config)' $argv
@@ -43,7 +43,7 @@ function fastfetch --wraps fastfetch --description 'fastfetch con protocolo de i
         set -l compact ~/.config/fastfetch/presets/hypr-compact.jsonc
         if test $rows -lt 28; and test -f $compact
             set -p logo_args -c $compact
-            set max (test $icat = 1; and echo 8; or echo 12)
+            set max (test $icat = 1; and echo 7; or echo 12)
             test $rows -lt 12; and set max 0
         end
         set -l h (math -s0 "min($max, ($cols - 38) * 10 / 23, $rows - 4)")

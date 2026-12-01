@@ -63,34 +63,23 @@
       "key": " ",
     },
     {
-      "type": "cursor",
-      "key": " ",
-    },
-    {
       "type": "terminalfont",
       "format": "{name:-18} {size}",
       "key": " ",
     },
     {
-      "type": "uptime",
-      "key": " ",
+      "type": "cpu",
+      // Familia (el nombre completo de Intel/AMD es muy largo, y con la frecuencia no cabe); si fastfetch no
+      // conoce la familia, el nombre recortado.
+      "format": "{?code-name}{code-name}{?}{/code-name}{name:-26}{/}",
+      "key": " ",
     },
     {
-      "type": "datetime",
-      "format": "{1}-{3}-{11}",
-      "key": " ",
-    },
-    {
-      "type": "media",
-      // Líneas cortas: kitty re-parte las largas al estrecharse la ventana (p. ej. al abrir
-      // otra terminal en mosaico) y el texto cae encima de la imagen.
-      "format": "{title:-28}{?artist} · {artist:-14}{?}",
-      "key": "󰝚 ",
-    },
-    {
-      "type": "player",
-      "format": "{player:-24}",
-      "key": " ",
+      "type": "gpu",
+      // Solo la dedicada (en portátiles híbridos sale también la integrada)
+      "hideType": "integrated",
+      "format": "{name}",
+      "key": "󰢮 ",
     },
     "break",
     {
