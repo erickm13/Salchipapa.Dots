@@ -238,6 +238,24 @@ return {
         },
       },
       dashboard = {
+        width = 76,
+        formats = {
+          -- Default snacks pathshorten()s every directory at once (~/D/S/S/n/l/c/lazy.lua).
+          -- Shorten directories one by one from the left, only until the path fits.
+          file = function(item, ctx)
+            local fname = vim.fn.fnamemodify(item.file, ":~")
+            local parts = vim.split(fname, "/", { plain = true })
+            local i = (parts[1] == "~" or parts[1] == "") and 2 or 1
+            while ctx.width and vim.fn.strwidth(table.concat(parts, "/")) > ctx.width and i < #parts - 1 do
+              local p = parts[i]
+              parts[i] = p:sub(1, 1) == "." and p:sub(1, 2) or vim.fn.strcharpart(p, 0, 1)
+              i = i + 1
+            end
+            fname = table.concat(parts, "/")
+            local dir, file = fname:match("^(.*)/(.+)$")
+            return dir and { { dir .. "/", hl = "dir" }, { file, hl = "file" } } or { { fname, hl = "file" } }
+          end,
+        },
         sections = {
           { section = "header" },
           { icon = " ", title = "Keymaps", section = "keys", indent = 2, padding = 1 },
